@@ -113,13 +113,14 @@ function renderProducts() {
     const values = chosen[index];
     const [purchase, gifts, bonus, timing, choice] = values;
     const contents = Object.entries(row.contents).map(([name, count]) => `${name}×${count}`).join('、');
+    const retail = row.retail == null ? '' : ` 零售價 ${formatMoney(row.retail)}。`;
     return `<article class="product" aria-labelledby="${row.id}-name">
       <div class="product-header">
         <div class="photo ${row.images.length > 1 ? 'combo' : ''}">
           ${row.images.map((image) => `<img src="./products/${image}.png" alt="" decoding="async">`).join('')}
         </div>
         <div>
-          <div class="with-help"><h4 id="${row.id}-name">${row.name}</h4>${help(row.name, row.description + (contents && !row.manualGifts ? ' 內含 ' + contents + '。' : ''))}</div>
+          <div class="with-help"><h4 id="${row.id}-name">${row.name}</h4>${help(row.name, row.description + (contents && !row.manualGifts ? ' 內含 ' + contents + '。' : '') + retail)}</div>
           <p class="unit-price">${formatMoney(row.price)} <span>／${row.manualGifts ? '件' : '套'}</span></p>
           <p class="product-meta" data-facts>${productFacts(row, values)}</p>
         </div>
