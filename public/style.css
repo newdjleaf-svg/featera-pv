@@ -75,7 +75,7 @@ summary { min-height: 3rem; align-content: center; color: var(--green); font-wei
 .receipt strong { white-space: nowrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 40rem) {
-  .plan-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .plan-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metrics > div:first-child { flex-basis: 9rem; }
   .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -98,10 +98,6 @@ summary { min-height: 3rem; align-content: center; color: var(--green); font-wei
   font-size: 1.2rem;
 }
 #reset { padding: .4rem .8rem; }
-.catalog-field { margin-bottom: .75rem; }
-.catalog-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-.catalog-options .choice { padding-inline: .25rem; }
-.catalog-options .choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .product-header > div { min-width: 0; }
 .product-header h4 { overflow-wrap: anywhere; }
 .product-option { margin-top: .65rem; }
@@ -119,6 +115,5 @@ summary { min-height: 3rem; align-content: center; color: var(--green); font-wei
 #help-text { margin-block: .75rem 1rem; }
 #help-dialog button { width: 100%; }
 @media (min-width: 45rem) {
-  .plan-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .catalog-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .plan-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

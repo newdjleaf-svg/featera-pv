@@ -1,25 +1,23 @@
 import { plans } from './plans.js';
-import { contentsFor, normalizeQuantity, totalFor } from './calculate.js';
+import { contentsFor, extraOptions, normalizeQuantity, retailFor, totalFor } from './calculate.js';
 
 const money = new Intl.NumberFormat('zh-TW', {
   style: 'currency', currency: 'TWD', maximumFractionDigits: 0, minimumFractionDigits: 0,
 });
 const number = new Intl.NumberFormat('zh-TW');
-const formatMoney = (value) => money.format(value).replace(/^\$/, 'NT$');
+const formatMoney = (value) => money.format(value).replace('$', 'NT$');
 const get = (id) => document.getElementById(id);
 const groupNames = ['第一顆球', '第二顆球'];
 const quantityNames = ['購買數量', '產品贈品', '加贈'];
-const categories = ['單品', '自由配套', 'C 方案整套', '方案贈品'];
 const emptyQuantities = () => plans.map((plan) => plan.groups.map((rows) =>
-  rows.map(() => [0, 0, 0, 0, 0])));
+  rows.map(() => [0, 0, 0, 0, 0, 0])));
 let quantities = emptyQuantities();
 let planIndex = 0;
 let groupIndex = 0;
-let categoryIndex = 0;
 let announceTimer;
 
-function help(label, description) {
-  return `<button class="help" type="button" aria-label="${label}說明" data-help="${description}">!</button>`;
+function help(label, description, isProduct = false) {
+  return `<button class="help" ${isProduct ? 'data-product-help' : ''} type="button" aria-label="${label}說明" data-help="${description}">!</button>`;
 }
 
 function radioOptions(container, name, labels, descriptions, change) {
@@ -44,15 +42,16 @@ function updateTotals(announce = false) {
   const sums = groups.map((rows, index) => totalFor(rows, chosen[index]));
   const group = sums[groupIndex];
   const sum = (key) => sums[0][key] + sums[1][key];
+  const missingRetail = sums.some((total) => total.missingRetail);
   get('overall').innerHTML = metric('優惠價', formatMoney(sum('price')))
-    + metric('總 PV', number.format(sum('pv') + sum('deferred')))
-    + (sum('deferred') ? metric('其中遞延 PV', number.format(sum('deferred'))) : '')
-    + metric('零售價', sums.some((total) => total.missingRetail) ? '資料不全' : formatMoney(sum('retail')));
-  get('retail-note').hidden = !sums.some((total) => total.missingRetail);
-  get('subtotal').innerHTML = metric('本球 PV', number.format(group.pv + group.deferred))
-    + (group.deferred ? metric('其中遞延 PV', number.format(group.deferred)) : '')
+    + metric('總 PV', number.format(sum('pv')))
+    + metric('零售比較價', missingRetail ? '資料不全' : formatMoney(sum('retail')))
+    + metric('價差', missingRetail ? '—' : formatMoney(sum('retail') - sum('price')));
+  get('retail-note').hidden = !missingRetail;
+  get('subtotal').innerHTML = metric('本球 PV', number.format(group.pv))
     + metric('本球優惠價', formatMoney(group.price))
-    + metric('本球零售價', group.missingRetail ? '資料不全' : formatMoney(group.retail));
+    + metric('本球零售比較價', group.missingRetail ? '資料不全' : formatMoney(group.retail))
+    + metric('本球價差', group.missingRetail ? '—' : formatMoney(group.retail - group.price));
   const received = new Map();
   groups.forEach((rows, ball) => rows.forEach((row, index) => {
     for (const [name, units] of Object.entries(contentsFor(row, chosen[ball][index]))) {
@@ -65,21 +64,20 @@ function updateTotals(announce = false) {
   if (announce) {
     clearTimeout(announceTimer);
     announceTimer = setTimeout(() => {
-      get('announcement').textContent = `${groupNames[groupIndex]} ${number.format(group.pv + group.deferred)} PV，優惠價 ${formatMoney(group.price)}。兩顆球合計 ${number.format(sum('pv') + sum('deferred'))} PV，優惠價 ${formatMoney(sum('price'))}。`;
+      get('announcement').textContent = `${groupNames[groupIndex]} ${number.format(group.pv)} PV，優惠價 ${formatMoney(group.price)}。兩顆球合計 ${number.format(sum('pv'))} PV，優惠價 ${formatMoney(sum('price'))}。`;
     }, 280);
   }
 }
 
-function stepper(row, index, field, value, displayName) {
+function stepper(row, index, field, value, displayName, label = quantityNames[field]) {
   const id = `${row.id}-${field}`;
-  const label = quantityNames[field];
   const accessibleName = `${displayName} ${label}`;
   return `<div class="quantity">
     <div class="with-help"><label for="${id}">${label}</label>${help(label, [
       '可用加減按鈕或直接輸入數量。購買數量會計入金額及 PV。',
       '手動登記產品贈品，只增加產品總數。',
       '手動登記加贈，只增加產品總數。',
-    ][field])}</div>
+    ][row.giftOnly ? 1 : field])}</div>
     <div class="stepper">
       <button type="button" data-step="-1" aria-label="減少 ${accessibleName}">−</button>
       <input id="${id}" aria-label="${accessibleName}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" value="${value}" data-row="${index}" data-field="${field}">
@@ -99,42 +97,49 @@ function selectOption(row, index, field, name, options, selected, description) {
 }
 
 function productFacts(row, values) {
-  const timing = row.timings?.[values[3]];
-  const pv = (timing?.current ?? row.pv) + (timing?.deferred ?? 0);
   const units = Object.values(contentsFor(row, values)).reduce((sum, count) => sum + count, 0);
-  return `${pv} PV／${row.manualGifts ? '件' : '套'} · 共 ${number.format(units)} 件`;
+  return `${row.pv} PV／${row.single ? '件' : '套'} · 共 ${number.format(units)} 件`;
+}
+
+function productDescription(row, choice) {
+  const contents = Object.entries(contentsFor(row, [1, 0, 0, choice, 0, 0]))
+    .filter(([, count]) => count > 0).map(([name, count]) => `${name}×${count}`).join('、');
+  const retail = retailFor(row, 1, choice);
+  return row.description + (row.single ? '' : ` 內含 ${contents}。`)
+    + (row.giftOnly || retail == null ? '' : ` 零售比較價 ${formatMoney(retail)}。`);
 }
 
 function renderProducts() {
   const rows = plans[planIndex].groups[groupIndex];
   const chosen = quantities[planIndex][groupIndex];
   get('products').innerHTML = rows.map((row, index) => {
-    if (row.category !== categoryIndex) return '';
     const values = chosen[index];
-    const [purchase, gifts, bonus, timing, choice] = values;
-    const contents = Object.entries(row.contents).map(([name, count]) => `${name}×${count}`).join('、');
-    const retail = row.retail == null ? '' : ` 零售價 ${formatMoney(row.retail)}。`;
+    const [purchase, gifts, bonus, choice, giftType, bonusType] = values;
+    const options = extraOptions(row).map(([label]) => label);
     return `<article class="product" aria-labelledby="${row.id}-name">
       <div class="product-header">
         <div class="photo ${row.images.length > 1 ? 'combo' : ''}">
           ${row.images.map((image) => `<img src="./products/${image}.png" alt="" decoding="async">`).join('')}
         </div>
         <div>
-          <div class="with-help"><h4 id="${row.id}-name">${row.name}</h4>${help(row.name, row.description + (contents && !row.manualGifts ? ' 內含 ' + contents + '。' : '') + retail)}</div>
-          <p class="unit-price">${formatMoney(row.price)} <span>／${row.manualGifts ? '件' : '套'}</span></p>
+          <div class="with-help"><h4 id="${row.id}-name">${row.name}</h4>${help(row.name, productDescription(row, choice), true)}</div>
+          <p class="unit-price">${row.giftOnly ? '方案贈品' : `${formatMoney(row.price)} <span>／${row.single ? '件' : '套'}</span>`}</p>
           <p class="product-meta" data-facts>${productFacts(row, values)}</p>
         </div>
       </div>
-      ${row.timings ? selectOption(row, index, 3, 'PV 配置', row.timings.map(({ label }) => label), timing,
-        '選擇訂購單的 PV 配置。總 PV 包含遞延，畫面會另外標示其中的遞延 PV。') : ''}
-      ${row.giftChoices ? selectOption(row, index, 4, '贈品選擇', row.giftChoices, choice,
+      ${row.giftChoices ? selectOption(row, index, 3, '贈品選擇', row.giftChoices, choice,
         '每套可從 S2 和 S3 擇一贈送，選擇後會更新產品總數。') : ''}
-      ${row.s2Choice ? selectOption(row, index, 4, 'S2／S3 搭配', Array.from({ length: 10 }, (_, n) => `S2 ${n} 件＋S3 ${9 - n} 件`), choice,
+      ${row.s2Choice ? selectOption(row, index, 3, 'S2／S3 搭配', Array.from({ length: 10 }, (_, n) => `S2 ${n} 件＋S3 ${9 - n} 件`), choice,
         '每套合計 9 件，選擇 S2 和 S3 的件數。') : ''}
-      <div class="purchase">${stepper(row, index, 0, purchase, row.name)}</div>
-      ${row.manualGifts ? `<details ${gifts || bonus ? 'open' : ''}>
+      <div class="purchase">${stepper(row, index, 0, purchase, row.name, row.giftOnly ? '贈品份數' : quantityNames[0])}</div>
+      ${!row.giftOnly ? `<details ${gifts || bonus ? 'open' : ''}>
         <summary>贈品與加贈</summary>
-        <div class="gift-controls">${stepper(row, index, 1, gifts, row.name)}${stepper(row, index, 2, bonus, row.name)}</div>
+        <div class="gift-controls">
+          ${options.length > 1 ? selectOption(row, index, 4, '贈品品項', options, giftType, '選擇贈品品項，再輸入件數或組數。') : ''}
+          ${stepper(row, index, 1, gifts, row.name)}
+          ${options.length > 1 ? selectOption(row, index, 5, '加贈品項', options, bonusType, '選擇加贈品項，再輸入件數或組數。') : ''}
+          ${stepper(row, index, 2, bonus, row.name)}
+        </div>
       </details>` : ''}
     </article>`;
   }).join('');
@@ -146,7 +151,9 @@ function updateQuantity(input, value) {
   const chosen = quantities[planIndex][groupIndex][index];
   chosen[Number(input.dataset.field)] = value;
   const row = plans[planIndex].groups[groupIndex][index];
-  input.closest('article').querySelector('[data-facts]').textContent = productFacts(row, chosen);
+  const card = input.closest('article');
+  card.querySelector('[data-facts]').textContent = productFacts(row, chosen);
+  card.querySelector('[data-product-help]').dataset.help = productDescription(row, chosen[3]);
   updateTotals(true);
 }
 
@@ -159,15 +166,6 @@ radioOptions(get('groups'), 'group', groupNames, groupNames.map((name) => `編�
   groupIndex = index;
   renderProducts();
   updateTotals(true);
-});
-radioOptions(get('categories'), 'category', categories, [
-  '按件購買，包含旅組與 N5E+ 預購。贈品與加贈只計件數。',
-  '依自由配或一般訂購單選購配套。套組已包含表列贈品。',
-  '使用 C 方案訂購單的整套價格。整套內容已計入產品總數。',
-  '依 C 方案訂購單登記適用的贈品。每份只增加產品數量。',
-], (index) => {
-  categoryIndex = index;
-  renderProducts();
 });
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-help]');
