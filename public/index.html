@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#16382e">
-  <meta name="description" content="芙瑞納 C 方案產品配置與 PV 試算">
+  <meta name="description" content="芙瑞納 C 方案與 5000 PV 自由配試算">
   <title>芙瑞納｜優惠案 PV 配置</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
@@ -15,7 +15,7 @@
   </header>
   <main class="shell">
     <h1>優惠案 PV 配置</h1>
-    <p class="intro">選擇方案，調整產品數量，即時查看 PV 與金額。</p>
+    <p class="intro">選擇 C 方案或 5000 PV 自由配，即時查看 PV 與金額。</p>
 
     <fieldset class="plan-field">
       <legend>選擇方案</legend>
@@ -25,11 +25,12 @@
     <section class="overview" aria-labelledby="overview-title">
       <h2 id="overview-title">兩顆球合計</h2>
       <dl id="overall" class="metrics"></dl>
+      <p class="goal" id="pv-goal" hidden></p>
     </section>
 
     <section class="allocation" aria-labelledby="allocation-title">
       <h2 id="allocation-title">產品配置</h2>
-      <fieldset class="group-field">
+      <fieldset class="group-field" id="group-field">
         <legend class="sr-only">選擇要編輯的球</legend>
         <div id="groups" class="group-options"></div>
       </fieldset>

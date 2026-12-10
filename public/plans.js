@@ -90,16 +90,33 @@ const fixedC = (join) => [
 ].map(([id, name, images, price, contents, pv]) => item('c-' + id, name, images, price, pv, contents,
   '依 C 方案訂購單列出整套價格及 PV。'));
 
-const sharedBundles = new Set(['np', 'tnp', 'mix-one', 'mix-three']);
-function rows(join) {
-  const bundles = join ? [...enrollment, ...member.filter(({ id }) => !sharedBundles.has(id))] : member;
-  return [...bundles, ...fixedC(join), ...products, ...packs, ...gifts];
+function cRows(includeEnrollment) {
+  return [...(includeEnrollment ? enrollment : []), ...member, ...fixedC(includeEnrollment), ...products, ...packs, ...gifts];
 }
 
 export const retailPrices = new Map(singles.filter((product) => product[4] != null)
   .map(([name, , , , price]) => [name, price]));
 
 export const plans = [
-  { name: '新入會', help: '以入會價試算。兩顆球皆使用新入會價格。', groups: [rows(true), rows(true)] },
-  { name: '會員回購', help: '以會員回購價試算。兩顆球皆使用會員回購價格。', groups: [rows(false), rows(false)] },
+  {
+    name: '新會員 C 方案',
+    help: '第一顆球與第二顆球都可選入會配套與會員配套。',
+    groups: [cRows(true), cRows(true)],
+  },
+  {
+    name: '會員第一次買 C 方案',
+    help: '第一顆球使用會員配套。第二顆球可選入會配套與會員配套。',
+    groups: [cRows(false), cRows(true)],
+  },
+  {
+    name: '會員 C 方案',
+    help: '第一顆球與第二顆球都使用會員配套。',
+    groups: [cRows(false), cRows(false)],
+  },
+  {
+    name: '5000 PV 自由配',
+    help: '從零自行搭配單品與配套，試算累積 PV 與距離 5,000 PV 的差額。金額沿用目前的會員單品與配套試算價。',
+    groups: [[...member, ...products, ...packs]],
+    target: 5000,
+  },
 ];

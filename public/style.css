@@ -117,3 +117,6 @@ summary { min-height: 3rem; align-content: center; color: var(--green); font-wei
 @media (min-width: 45rem) {
   .plan-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+[hidden] { display: none !important; }
+.goal { margin-top: .75rem; padding-top: .65rem; border-top: 1px solid #638273; font-weight: 750; color: #e1f3d5; }

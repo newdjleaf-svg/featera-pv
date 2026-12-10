@@ -37,14 +37,25 @@ function metric(label, value) {
 }
 
 function updateTotals(announce = false) {
-  const { groups } = plans[planIndex];
+  const { groups, target } = plans[planIndex];
   const chosen = quantities[planIndex];
   const sums = groups.map((rows, index) => totalFor(rows, chosen[index]));
   const group = sums[groupIndex];
-  const sum = (key) => sums[0][key] + sums[1][key];
+  const single = groups.length === 1;
+  const sum = (key) => sums.reduce((total, item) => total + item[key], 0);
+  const pv = sum('pv');
+  const remaining = target - pv;
+  get('overview-title').textContent = single ? '自由配合計' : '兩顆球合計';
+  get('receipt-title').textContent = single ? '產品總數' : '兩顆球產品總數';
+  get('group-field').hidden = single;
+  get('subtotal').hidden = single;
+  get('pv-goal').hidden = !target;
+  get('pv-goal').textContent = target ? (remaining > 0
+    ? `距離 ${number.format(target)} PV 還差 ${number.format(remaining)} PV`
+    : `已達 ${number.format(target)} PV 目標`) : '';
   const missingRetail = sums.some((total) => total.missingRetail);
   get('overall').innerHTML = metric('優惠價', formatMoney(sum('price')))
-    + metric('總 PV', number.format(sum('pv')))
+    + metric('總 PV', number.format(pv))
     + metric('零售比較價', missingRetail ? '資料不全' : formatMoney(sum('retail')))
     + metric('價差', missingRetail ? '—' : formatMoney(sum('retail') - sum('price')));
   get('retail-note').hidden = !missingRetail;
@@ -64,7 +75,9 @@ function updateTotals(announce = false) {
   if (announce) {
     clearTimeout(announceTimer);
     announceTimer = setTimeout(() => {
-      get('announcement').textContent = `${groupNames[groupIndex]} ${number.format(group.pv)} PV，優惠價 ${formatMoney(group.price)}。兩顆球合計 ${number.format(sum('pv'))} PV，優惠價 ${formatMoney(sum('price'))}。`;
+      get('announcement').textContent = single
+        ? `${number.format(pv)} PV，優惠價 ${formatMoney(sum('price'))}。${get('pv-goal').textContent}`
+        : `${groupNames[groupIndex]} ${number.format(group.pv)} PV，優惠價 ${formatMoney(group.price)}。兩顆球合計 ${number.format(pv)} PV，優惠價 ${formatMoney(sum('price'))}。`;
     }, 280);
   }
 }
@@ -159,6 +172,10 @@ function updateQuantity(input, value) {
 
 radioOptions(get('plans'), 'plan', plans.map((plan) => plan.name), plans.map((plan) => plan.help), (index) => {
   planIndex = index;
+  if (groupIndex >= plans[planIndex].groups.length) {
+    groupIndex = 0;
+    get('groups').querySelector('input').checked = true;
+  }
   renderProducts();
   updateTotals(true);
 });
@@ -201,7 +218,7 @@ get('reset').addEventListener('click', () => {
   clearTimeout(announceTimer);
   quantities = emptyQuantities();
   renderProducts();
-  get('announcement').textContent = '已重置所有方案與兩顆球，全部數量及合計歸零。';
+  get('announcement').textContent = '已重置 C 方案和 5000 PV 自由配，全部數量及合計歸零。';
 });
 
 renderProducts();
