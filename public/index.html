@@ -34,8 +34,18 @@
         <div id="groups" class="group-options"></div>
       </fieldset>
       <dl id="subtotal" class="subtotal"></dl>
-      <p class="hint">贈品與加贈只計入產品總數。套組每組計 6 件。</p>
-      <div class="toolbar"><h3>產品清單</h3><button id="restore" type="button">恢復預設</button></div>
+      <p class="hint" id="retail-note" hidden>部分已選品項缺少零售價，優惠價與 PV 仍照常計算。</p>
+      <div class="toolbar">
+        <h3>品項與配套</h3>
+        <div class="with-help">
+          <button id="reset" type="button">重置</button>
+          <button class="help" type="button" aria-label="重置說明" data-help="清空所有方案與兩顆球的購買數量、贈品、加贈及配套選擇。">!</button>
+        </div>
+      </div>
+      <fieldset class="catalog-field">
+        <legend class="sr-only">選擇品項類別</legend>
+        <div id="categories" class="catalog-options"></div>
+      </fieldset>
       <div id="products" class="products"></div>
     </section>
 
@@ -46,5 +56,10 @@
     <p class="sr-only" id="announcement" role="status"></p>
     <noscript>請開啟瀏覽器的 JavaScript 以使用試算功能。</noscript>
   </main>
+  <dialog id="help-dialog" aria-labelledby="help-title" aria-describedby="help-text">
+    <h2 id="help-title">選項說明</h2>
+    <p id="help-text"></p>
+    <form method="dialog"><button autofocus>關閉</button></form>
+  </dialog>
 </body>
 </html>

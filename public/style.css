@@ -32,7 +32,6 @@ fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 legend { font-weight: 750; margin-bottom: .6rem; padding: 0; }
 .plan-field { margin-top: 1.45rem; }
 .plan-options, .group-options { display: grid; gap: .55rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.plan-options .choice:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
 .choice { display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center; min-height: 3.4rem; padding: .5rem; border: 1px solid var(--border); border-radius: .75rem; background: #fff; font-weight: 700; }
 .choice input { margin: 0; accent-color: var(--green); inline-size: 1.125rem; block-size: 1.125rem; flex: none; }
 .choice:has(input:checked) { background: #dcebdd; border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); color: #143e2d; }
@@ -53,13 +52,12 @@ legend { font-weight: 750; margin-bottom: .6rem; padding: 0; }
 .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin: .85rem 0 .6rem; }
 button { border: 1px solid #9eb1a4; border-radius: .6rem; min-height: 3rem; background: white; font-weight: 700; }
 button:hover { background: #e7f0e7; }
-#restore { padding: .4rem .8rem; }
 .products { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-items: start; }
 .product, .receipt { background: white; border: 1px solid var(--border); border-radius: .95rem; padding: .85rem; min-width: 0; }
 .product-header { display: grid; grid-template-columns: minmax(4rem, 5.4rem) minmax(0, 1fr); gap: .75rem; align-items: center; }
 .photo { display: flex; justify-content: center; align-items: center; height: 5.25rem; background: #f2f5ef; padding: .45rem; border-radius: .6rem; }
 .photo img { width: 100%; height: 100%; object-fit: contain; min-width: 0; }
-.combo img { width: 33.333%; }
+.combo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
 .unit-price { font-weight: 750; color: var(--green); margin-top: .25rem; }
 .product-meta { margin-top: .15rem; }
 .purchase { margin-top: .7rem; }
@@ -78,10 +76,49 @@ summary { min-height: 3rem; align-content: center; color: var(--green); font-wei
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 40rem) {
   .plan-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .plan-options .choice:nth-child(2) { grid-column: auto; grid-row: auto; }
   .metrics > div:first-child { flex-basis: 9rem; }
   .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 63rem) {
   .products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.choice-wrap, .with-help { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+.choice-wrap .choice { flex: 1; min-width: 0; }
+.plan-options { grid-template-columns: minmax(0, 1fr); }
+.help {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 2.75rem;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--green);
+  font-size: 1.2rem;
+}
+#reset { padding: .4rem .8rem; }
+.catalog-field { margin-bottom: .75rem; }
+.catalog-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.catalog-options .choice { padding-inline: .25rem; }
+.catalog-options .choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.product-header > div { min-width: 0; }
+.product-header h4 { overflow-wrap: anywhere; }
+.product-option { margin-top: .65rem; }
+.product-option label { font-weight: 700; }
+.product-option select {
+  width: 100%; min-height: 3rem; padding: .3rem .4rem;
+  border: 1px solid #9eb1a4; border-radius: .6rem;
+  background: white; color: inherit; font: inherit;
+}
+#help-dialog {
+  width: min(30rem, calc(100% - 1.5rem)); padding: 1.2rem;
+  border: 1px solid var(--border); border-radius: .9rem; color: inherit;
+}
+#help-dialog::backdrop { background: #11251fc0; }
+#help-text { margin-block: .75rem 1rem; }
+#help-dialog button { width: 100%; }
+@media (min-width: 45rem) {
+  .plan-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .catalog-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
