@@ -47,7 +47,11 @@
     </section>
 
     <section class="receipt" aria-labelledby="receipt-title">
-      <h2 id="receipt-title">兩顆球產品總數</h2>
+      <div class="receipt-header">
+        <h2 id="receipt-title">兩顆球產品總數</h2>
+        <button id="export-png" type="button" disabled>輸出 PNG</button>
+      </div>
+      <p id="export-status" class="hint" role="status" hidden></p>
       <ul id="received"></ul>
     </section>
     <p class="sr-only" id="announcement" role="status"></p>

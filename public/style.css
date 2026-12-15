@@ -120,3 +120,7 @@ summary { min-height: 3rem; align-content: center; color: var(--green); font-wei
 
 [hidden] { display: none !important; }
 .goal { margin-top: .75rem; padding-top: .65rem; border-top: 1px solid #638273; font-weight: 750; color: #e1f3d5; }
+
+.receipt-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+#export-png { padding-inline: .75rem; }
+#export-png:disabled { opacity: .6; cursor: default; }

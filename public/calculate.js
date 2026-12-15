@@ -62,3 +62,26 @@ export function normalizeQuantity(value) {
   const number = Number(value);
   return Number.isFinite(number) ? Math.min(999999, Math.max(0, Math.trunc(number))) : 0;
 }
+
+export function receiptFor(groups, quantities) {
+  const bundles = new Map();
+  const singles = new Map();
+  const add = (items, name, quantity, unit) => {
+    if (!quantity) return;
+    items.set(name, { name, quantity: (items.get(name)?.quantity ?? 0) + quantity, unit });
+  };
+  groups.forEach((rows, ball) => rows.forEach((row, index) => {
+    const values = quantities[ball][index];
+    const [purchase, gifts, bonus, choice] = values;
+    if (!row.single && purchase) {
+      const variant = row.s2Choice ? `（S2×${choice}、S3×${9 - choice}）`
+        : row.giftChoices ? `（贈 ${row.giftChoices[choice]}）` : '';
+      add(bundles, row.name + variant, purchase, row.giftOnly ? '份' : '套');
+    }
+    for (const [name, count] of Object.entries(contentsFor(row,
+      [row.single ? purchase : 0, gifts, bonus, choice, values[4], values[5]]))) {
+      add(singles, name, count, '件');
+    }
+  }));
+  return [...bundles.values(), ...singles.values()];
+}

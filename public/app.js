@@ -1,5 +1,5 @@
 import { plans } from './plans.js';
-import { contentsFor, extraOptions, normalizeQuantity, retailFor, totalFor } from './calculate.js';
+import { contentsFor, receiptFor, extraOptions, normalizeQuantity, retailFor, totalFor } from './calculate.js';
 
 const money = new Intl.NumberFormat('zh-TW', {
   style: 'currency', currency: 'TWD', maximumFractionDigits: 0, minimumFractionDigits: 0,
@@ -63,15 +63,12 @@ function updateTotals(announce = false) {
     + metric('本球優惠價', formatMoney(group.price))
     + metric('本球零售比較價', group.missingRetail ? '資料不全' : formatMoney(group.retail))
     + metric('本球價差', group.missingRetail ? '—' : formatMoney(group.retail - group.price));
-  const received = new Map();
-  groups.forEach((rows, ball) => rows.forEach((row, index) => {
-    for (const [name, units] of Object.entries(contentsFor(row, chosen[ball][index]))) {
-      if (units) received.set(name, (received.get(name) ?? 0) + units);
-    }
-  }));
-  get('received').innerHTML = received.size
-    ? Array.from(received, ([name, units]) => `<li><span>${name}</span><strong>${number.format(units)} 件</strong></li>`).join('')
+  const received = receiptFor(groups, chosen);
+  get('received').innerHTML = received.length
+    ? received.map(({ name, quantity, unit }) => `<li><span>${name}</span><strong>${number.format(quantity)} ${unit}</strong></li>`).join('')
     : '<li>目前沒有產品</li>';
+  get('export-png').disabled = received.length === 0;
+  get('export-status').hidden = true;
   if (announce) {
     clearTimeout(announceTimer);
     announceTimer = setTimeout(() => {
@@ -219,6 +216,44 @@ get('reset').addEventListener('click', () => {
   quantities = emptyQuantities();
   renderProducts();
   get('announcement').textContent = '已重置 C 方案和 5000 PV 自由配，全部數量及合計歸零。';
+});
+
+get('export-png').addEventListener('click', () => {
+  const status = get('export-status');
+  try {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const items = Array.from(get('received').children, (item) =>
+      `${item.firstElementChild.textContent} ／ ${item.lastElementChild.textContent}`);
+    canvas.width = 1000;
+    canvas.height = 210 + items.length * 56;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#184d3a';
+    ctx.fillRect(0, 0, canvas.width, 104);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 42px system-ui, sans-serif';
+    ctx.fillText(get('receipt-title').textContent, 42, 66, 916);
+    ctx.fillStyle = '#182b23';
+    ctx.font = 'bold 30px system-ui, sans-serif';
+    ctx.fillText(plans[planIndex].name, 42, 153, 916);
+    ctx.font = '30px system-ui, sans-serif';
+    items.forEach((item, index) => {
+      const y = 200 + index * 56;
+      ctx.fillStyle = '#c7d2c8';
+      ctx.fillRect(42, y - 26, 916, 1);
+      ctx.fillStyle = '#182b23';
+      ctx.fillText(item, 42, y + 14, 916);
+    });
+    const link = document.createElement('a');
+    link.download = '芙瑞納-' + plans[planIndex].name + '-產品總數.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    status.textContent = '已產生產品總數 PNG。';
+  } catch {
+    status.textContent = '目前無法產生 PNG，請重新整理後再試。';
+  }
+  status.hidden = false;
 });
 
 renderProducts();
