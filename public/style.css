@@ -135,3 +135,34 @@ summary { min-height: 3rem; align-content: center; color: var(--green); font-wei
   font-weight: 700;
 }
 .voucher-stepper button:disabled { opacity: .55; cursor: default; }
+
+#voucher-preview {
+  display: grid;
+  gap: .3rem;
+  width: min(100%, 32rem);
+  margin-top: .6rem;
+  padding: .35rem;
+  text-align: center;
+}
+#voucher-preview img { width: 100%; height: auto; border-radius: .35rem; }
+#voucher-dialog {
+  width: min(60rem, calc(100% - 1rem));
+  max-height: 92dvh;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: .9rem;
+  color: inherit;
+}
+#voucher-dialog::backdrop { background: #11251fc0; }
+.voucher-viewer-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-block: .55rem;
+}
+.voucher-viewer-controls button { padding-inline: .65rem; }
+.voucher-viewer-controls button:disabled { opacity: .55; }
+#voucher-zoom { min-width: 3.25rem; text-align: center; }
+#voucher-viewport { max-height: 60dvh; overflow: auto; }
+#voucher-full-image { display: block; width: 100%; max-width: none; height: auto; }

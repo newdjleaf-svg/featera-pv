@@ -46,6 +46,10 @@
       <div id="products" class="products"></div>
       <article id="voucher" class="product voucher" aria-labelledby="voucher-title" hidden>
         <h4 id="voucher-title">NT$30,000 提貨券</h4>
+        <button id="voucher-preview" type="button" aria-haspopup="dialog">
+          <img src="./products/voucher.jpg" alt="NT$30,000 產品兌換券與使用須知" loading="lazy">
+          <span>點圖放大查看</span>
+        </button>
         <p id="voucher-status" class="hint" aria-live="polite"></p>
         <div class="quantity">
           <span>提貨券張數</span>
@@ -69,6 +73,18 @@
     <p class="sr-only" id="announcement" role="status"></p>
     <noscript>請開啟瀏覽器的 JavaScript 以使用試算功能。</noscript>
   </main>
+  <dialog id="voucher-dialog" aria-labelledby="voucher-dialog-title">
+    <h2 id="voucher-dialog-title">提貨券圖片</h2>
+    <div class="voucher-viewer-controls">
+      <button id="voucher-zoom-out" type="button">縮小</button>
+      <output id="voucher-zoom" aria-live="polite" aria-label="相對於適合視窗的縮放比例">100%</output>
+      <button id="voucher-zoom-in" type="button">放大</button>
+      <form method="dialog"><button autofocus>關閉</button></form>
+    </div>
+    <div id="voucher-viewport" tabindex="0" role="region" aria-label="提貨券圖片，可捲動查看">
+      <img id="voucher-full-image" alt="NT$30,000 產品兌換券與使用須知">
+    </div>
+  </dialog>
   <dialog id="help-dialog" aria-labelledby="help-title" aria-describedby="help-text">
     <h2 id="help-title">選項說明</h2>
     <p id="help-text"></p>

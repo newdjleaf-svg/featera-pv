@@ -215,6 +215,24 @@ get('products').addEventListener('input', (event) => {
 get('products').addEventListener('focusout', (event) => {
   if (event.target.matches('input[data-row]')) event.target.value = normalizeQuantity(event.target.value);
 });
+let voucherZoom = 100;
+function setVoucherZoom(percent) {
+  voucherZoom = Math.min(300, Math.max(100, percent));
+  get('voucher-full-image').style.width = `${voucherZoom}%`;
+  get('voucher-zoom').textContent = `${voucherZoom}%`;
+  get('voucher-zoom-out').disabled = voucherZoom === 100;
+  get('voucher-zoom-in').disabled = voucherZoom === 300;
+}
+
+get('voucher-preview').addEventListener('click', () => {
+  get('voucher-full-image').src = get('voucher-preview').querySelector('img').src;
+  setVoucherZoom(100);
+  get('voucher-dialog').showModal();
+  get('voucher-viewport').scrollTo(0, 0);
+});
+get('voucher-zoom-out').addEventListener('click', () => setVoucherZoom(voucherZoom - 50));
+get('voucher-zoom-in').addEventListener('click', () => setVoucherZoom(voucherZoom + 50));
+
 get('voucher-plus').addEventListener('click', () => {
   if (get('voucher-plus').disabled) return;
   vouchers.add(planIndex);
