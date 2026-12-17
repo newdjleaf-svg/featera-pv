@@ -124,3 +124,14 @@ summary { min-height: 3rem; align-content: center; color: var(--green); font-wei
 .receipt-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 #export-png { padding-inline: .75rem; }
 #export-png:disabled { opacity: .6; cursor: default; }
+
+.voucher { margin-top: .75rem; }
+.voucher .quantity { margin-top: .7rem; }
+.voucher-stepper output {
+  display: grid;
+  place-items: center;
+  border: 1px solid #9eb1a4;
+  border-radius: .6rem;
+  font-weight: 700;
+}
+.voucher-stepper button:disabled { opacity: .55; cursor: default; }

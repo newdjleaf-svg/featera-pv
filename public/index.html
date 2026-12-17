@@ -44,6 +44,18 @@
         </div>
       </div>
       <div id="products" class="products"></div>
+      <article id="voucher" class="product voucher" aria-labelledby="voucher-title" hidden>
+        <h4 id="voucher-title">NT$30,000 提貨券</h4>
+        <p id="voucher-status" class="hint" aria-live="polite"></p>
+        <div class="quantity">
+          <span>提貨券張數</span>
+          <div class="stepper voucher-stepper">
+            <button id="voucher-minus" type="button" aria-label="移除提貨券" disabled>−</button>
+            <output id="voucher-count" aria-label="提貨券張數">0</output>
+            <button id="voucher-plus" type="button" aria-label="增加提貨券" disabled>＋</button>
+          </div>
+        </div>
+      </article>
     </section>
 
     <section class="receipt" aria-labelledby="receipt-title">

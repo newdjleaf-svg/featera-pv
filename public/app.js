@@ -12,6 +12,7 @@ const quantityNames = ['購買數量', '產品贈品', '加贈'];
 const emptyQuantities = () => plans.map((plan) => plan.groups.map((rows) =>
   rows.map(() => [0, 0, 0, 0, 0, 0])));
 let quantities = emptyQuantities();
+const vouchers = new Set();
 let planIndex = 0;
 let groupIndex = 0;
 let announceTimer;
@@ -58,7 +59,17 @@ function updateTotals(announce = false) {
     + metric('本球優惠價', formatMoney(group.price))
     + metric('本球零售比較價', group.missingRetail ? '資料不全' : formatMoney(group.retail))
     + metric('本球價差', group.missingRetail ? '—' : formatMoney(group.retail - group.price));
+  const eligible = Boolean(target && pv >= target);
+  if (!eligible) vouchers.delete(planIndex);
+  const hasVoucher = vouchers.has(planIndex);
+  get('voucher').hidden = !target;
+  get('voucher-plus').disabled = !eligible || hasVoucher;
+  get('voucher-minus').disabled = !hasVoucher;
+  get('voucher-count').textContent = hasVoucher ? '1' : '0';
+  get('voucher-status').textContent = eligible ? '已達 5,000 PV，每方案可領 1 張。' : '兩顆球合計達 5,000 PV 後可領取。';
+
   const received = receiptFor(groups, chosen);
+  if (hasVoucher) received.push({ name: 'NT$30,000 提貨券', quantity: 1, unit: '張' });
   get('received').innerHTML = received.length
     ? received.map(({ name, quantity, unit }) => `<li><span>${name}</span><strong>${number.format(quantity)} ${unit}</strong></li>`).join('')
     : '<li>目前沒有產品</li>';
@@ -204,9 +215,19 @@ get('products').addEventListener('input', (event) => {
 get('products').addEventListener('focusout', (event) => {
   if (event.target.matches('input[data-row]')) event.target.value = normalizeQuantity(event.target.value);
 });
+get('voucher-plus').addEventListener('click', () => {
+  if (get('voucher-plus').disabled) return;
+  vouchers.add(planIndex);
+  updateTotals();
+});
+get('voucher-minus').addEventListener('click', () => {
+  vouchers.delete(planIndex);
+  updateTotals();
+});
 get('reset').addEventListener('click', () => {
   clearTimeout(announceTimer);
   quantities = emptyQuantities();
+  vouchers.clear();
   renderProducts();
   get('announcement').textContent = '已重置 C 方案和 5000 PV 自由配，全部數量及合計歸零。';
 });
@@ -218,8 +239,12 @@ get('export-png').addEventListener('click', async () => {
     const ctx = canvas.getContext('2d');
     const items = Array.from(get('received').children, (item) =>
       `${item.firstElementChild.textContent} ／ ${item.lastElementChild.textContent}`);
+    const metrics = Array.from(get('overall').children, (metric) => ({
+      label: metric.firstElementChild.textContent,
+      value: metric.lastElementChild.textContent,
+    }));
     canvas.width = 1000;
-    canvas.height = 210 + items.length * 56;
+    canvas.height = 438 + items.length * 56;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#184d3a';
@@ -230,9 +255,21 @@ get('export-png').addEventListener('click', async () => {
     ctx.fillStyle = '#182b23';
     ctx.font = 'bold 30px system-ui, sans-serif';
     ctx.fillText(plans[planIndex].name, 42, 153, 916);
+    ctx.fillStyle = '#eff6ef';
+    ctx.fillRect(42, 177, 916, 209);
+    metrics.forEach(({ label, value }, index) => {
+      const x = 66 + (index % 2) * 452;
+      const y = 217 + Math.floor(index / 2) * 97;
+      ctx.fillStyle = '#315042';
+      ctx.font = '24px system-ui, sans-serif';
+      ctx.fillText(label, x, y, 416);
+      ctx.fillStyle = '#182b23';
+      ctx.font = 'bold 33px system-ui, sans-serif';
+      ctx.fillText(value, x, y + 41, 416);
+    });
     ctx.font = '30px system-ui, sans-serif';
     items.forEach((item, index) => {
-      const y = 200 + index * 56;
+      const y = 426 + index * 56;
       ctx.fillStyle = '#c7d2c8';
       ctx.fillRect(42, y - 26, 916, 1);
       ctx.fillStyle = '#182b23';
