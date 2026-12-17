@@ -97,8 +97,12 @@ function cRows(includeEnrollment) {
 export const retailPrices = new Map(singles.filter((product) => product[4] != null)
   .map(([name, , , , price]) => [name, price]));
 
-const newMemberFree = [...enrollment, ...member, ...products, ...packs];
-const memberFree = [...member, ...products, ...packs];
+function freeRows(includeEnrollment) {
+  const largeBundles = fixedC(includeEnrollment).filter(({ id }) => id === 'c-np' || id === 'c-tnp');
+  return [...(includeEnrollment ? enrollment : []), ...member, ...largeBundles, ...products, ...packs];
+}
+const newMemberFree = freeRows(true);
+const memberFree = freeRows(false);
 
 export const plans = [
   {

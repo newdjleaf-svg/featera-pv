@@ -255,14 +255,20 @@ get('export-png').addEventListener('click', async () => {
   try {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
-    const items = Array.from(get('received').children, (item) =>
-      `${item.firstElementChild.textContent} ／ ${item.lastElementChild.textContent}`);
+    const plan = plans[planIndex];
+    const sections = plan.groups.map((rows, ball) => ({
+      title: groupNames[ball],
+      items: receiptFor([rows], [quantities[planIndex][ball]]),
+    }));
+    if (vouchers.has(planIndex)) {
+      sections.push({ title: '方案贈品', items: [{ name: 'NT$30,000 提貨券', quantity: 1, unit: '張' }] });
+    }
     const metrics = Array.from(get('overall').children, (metric) => ({
       label: metric.firstElementChild.textContent,
       value: metric.lastElementChild.textContent,
     }));
     canvas.width = 1000;
-    canvas.height = 438 + items.length * 56;
+    canvas.height = 422 + sections.reduce((height, section) => height + 62 + Math.max(1, section.items.length) * 56, 0);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#184d3a';
@@ -272,7 +278,7 @@ get('export-png').addEventListener('click', async () => {
     ctx.fillText(get('receipt-title').textContent, 42, 66, 916);
     ctx.fillStyle = '#182b23';
     ctx.font = 'bold 30px system-ui, sans-serif';
-    ctx.fillText(plans[planIndex].name, 42, 153, 916);
+    ctx.fillText(plan.name, 42, 153, 916);
     ctx.fillStyle = '#eff6ef';
     ctx.fillRect(42, 177, 916, 209);
     metrics.forEach(({ label, value }, index) => {
@@ -285,15 +291,27 @@ get('export-png').addEventListener('click', async () => {
       ctx.font = 'bold 33px system-ui, sans-serif';
       ctx.fillText(value, x, y + 41, 416);
     });
-    ctx.font = '30px system-ui, sans-serif';
-    items.forEach((item, index) => {
-      const y = 426 + index * 56;
-      ctx.fillStyle = '#c7d2c8';
-      ctx.fillRect(42, y - 26, 916, 1);
-      ctx.fillStyle = '#182b23';
-      ctx.fillText(item, 42, y + 14, 916);
-    });
-    const filename = `芙瑞納-${plans[planIndex].name}-產品總數.png`;
+    let y = 402;
+    for (const { title, items } of sections) {
+      ctx.fillStyle = '#eff6ef';
+      ctx.fillRect(42, y, 916, 50);
+      ctx.fillStyle = '#184d3a';
+      ctx.font = 'bold 30px system-ui, sans-serif';
+      ctx.fillText(title, 58, y + 35);
+      y += 62;
+
+      const lines = items.length ? items.map(({ name, quantity, unit }) =>
+        `${name} ／ ${number.format(quantity)} ${unit}`) : ['目前沒有產品'];
+      ctx.font = '30px system-ui, sans-serif';
+      for (const line of lines) {
+        ctx.fillStyle = '#182b23';
+        ctx.fillText(line, 58, y + 32, 884);
+        ctx.fillStyle = '#c7d2c8';
+        ctx.fillRect(58, y + 46, 884, 1);
+        y += 56;
+      }
+    }
+    const filename = `芙瑞納-${plan.name}-產品總數.png`;
     const png = canvas.toDataURL('image/png');
     if (navigator.share && navigator.canShare) {
       // Keep file creation synchronous so the native share sheet retains the tap gesture.
