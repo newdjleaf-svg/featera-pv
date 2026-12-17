@@ -97,6 +97,9 @@ function cRows(includeEnrollment) {
 export const retailPrices = new Map(singles.filter((product) => product[4] != null)
   .map(([name, , , , price]) => [name, price]));
 
+const newMemberFree = [...enrollment, ...member, ...products, ...packs];
+const memberFree = [...member, ...products, ...packs];
+
 export const plans = [
   {
     name: '新會員 C 方案',
@@ -116,13 +119,13 @@ export const plans = [
   {
     name: '新會員 5000 PV 自由配',
     help: '使用新會員可選的入會配套、會員配套與單品，試算距離 5,000 PV 的差額。',
-    groups: [[...enrollment, ...member, ...products, ...packs]],
+    groups: [newMemberFree, newMemberFree],
     target: 5000,
   },
   {
     name: '會員 5000 PV 自由配',
     help: '從零自行搭配單品與配套，試算累積 PV 與距離 5,000 PV 的差額。金額沿用目前的會員單品與配套試算價。',
-    groups: [[...member, ...products, ...packs]],
+    groups: [memberFree, memberFree],
     target: 5000,
   },
 ];

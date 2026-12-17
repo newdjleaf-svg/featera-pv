@@ -41,14 +41,9 @@ function updateTotals(announce = false) {
   const chosen = quantities[planIndex];
   const sums = groups.map((rows, index) => totalFor(rows, chosen[index]));
   const group = sums[groupIndex];
-  const single = groups.length === 1;
   const sum = (key) => sums.reduce((total, item) => total + item[key], 0);
   const pv = sum('pv');
   const remaining = target - pv;
-  get('overview-title').textContent = single ? '自由配合計' : '兩顆球合計';
-  get('receipt-title').textContent = single ? '產品總數' : '兩顆球產品總數';
-  get('group-field').hidden = single;
-  get('subtotal').hidden = single;
   get('pv-goal').hidden = !target;
   get('pv-goal').textContent = target ? (remaining > 0
     ? `距離 ${number.format(target)} PV 還差 ${number.format(remaining)} PV`
@@ -72,9 +67,7 @@ function updateTotals(announce = false) {
   if (announce) {
     clearTimeout(announceTimer);
     announceTimer = setTimeout(() => {
-      get('announcement').textContent = single
-        ? `${number.format(pv)} PV，優惠價 ${formatMoney(sum('price'))}。${get('pv-goal').textContent}`
-        : `${groupNames[groupIndex]} ${number.format(group.pv)} PV，優惠價 ${formatMoney(group.price)}。兩顆球合計 ${number.format(pv)} PV，優惠價 ${formatMoney(sum('price'))}。`;
+      get('announcement').textContent = `${groupNames[groupIndex]} ${number.format(group.pv)} PV，優惠價 ${formatMoney(group.price)}。兩顆球合計 ${number.format(pv)} PV，優惠價 ${formatMoney(sum('price'))}。${get('pv-goal').textContent}`;
     }, 280);
   }
 }
@@ -218,7 +211,7 @@ get('reset').addEventListener('click', () => {
   get('announcement').textContent = '已重置 C 方案和 5000 PV 自由配，全部數量及合計歸零。';
 });
 
-get('export-png').addEventListener('click', () => {
+get('export-png').addEventListener('click', async () => {
   const status = get('export-status');
   try {
     const canvas = document.createElement('canvas');
@@ -245,11 +238,27 @@ get('export-png').addEventListener('click', () => {
       ctx.fillStyle = '#182b23';
       ctx.fillText(item, 42, y + 14, 916);
     });
+    const filename = `芙瑞納-${plans[planIndex].name}-產品總數.png`;
+    const png = canvas.toDataURL('image/png');
+    if (navigator.share && navigator.canShare) {
+      // Keep file creation synchronous so the native share sheet retains the tap gesture.
+      const bytes = Uint8Array.from(atob(png.split(',')[1]), (char) => char.charCodeAt(0));
+      const file = new File([bytes], filename, { type: 'image/png' });
+      const data = { files: [file] };
+      if (navigator.canShare(data)) {
+        try {
+          await navigator.share(data);
+          return;
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+        }
+      }
+    }
     const link = document.createElement('a');
-    link.download = '芙瑞納-' + plans[planIndex].name + '-產品總數.png';
-    link.href = canvas.toDataURL('image/png');
+    link.download = filename;
+    link.href = png;
     link.click();
-    status.textContent = '已產生產品總數 PNG。';
+    status.textContent = '已開始下載 PNG。';
   } catch {
     status.textContent = '目前無法產生 PNG，請重新整理後再試。';
   }
